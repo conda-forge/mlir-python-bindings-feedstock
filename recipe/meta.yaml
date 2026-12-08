@@ -12,7 +12,7 @@ source:
       - 0001-Support-cross-compiling-standalone-MLIR.patch
 
 build:
-  number: 0
+  number: 1
   # feel free to debug if you see this
   skip: true  # [ppc64le and py==315]
   always_include_files:
@@ -63,6 +63,8 @@ test:
     - test -f "$SP_DIR/mlir/execution_engine.py"                 # [unix]
     - if not exist "%SP_DIR%"\\mlir\\ir.py exit 1                # [win]
     - if not exist "%SP_DIR%"\\mlir\\execution_engine.py exit 1  # [win]
+    - test -f "$PREFIX/src/python/MLIRPythonExtension.Core/MainModule.cpp"                          # [unix]
+    - if not exist "%LIBRARY_PREFIX%\src\python\MLIRPythonExtension.Core\MainModule.cpp" exit 1  # [win]
 
 about:
   home: https://mlir.llvm.org/docs/Bindings/Python/

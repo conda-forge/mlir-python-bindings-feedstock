@@ -56,4 +56,4 @@ cd $PREFIX
 mkdir -p $SP_DIR
 mv $PREFIX/python_packages/mlir_core/mlir $SP_DIR/
 
-rm -rf $PREFIX/src $PREFIX/python_packages
+rm -rf $PREFIX/python_packages
