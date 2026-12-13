@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.20)
+project(MLIRPythonSourceExports LANGUAGES NONE)
+
+find_package(MLIR CONFIG REQUIRED)
+
+set(source_root "${MLIR_INSTALL_PREFIX}/share/mlir/src/python")
+foreach(target IN ITEMS MLIRPythonSources.Core.Python MLIRPythonExtension.Core)
+  get_target_property(sources ${target} INTERFACE_SOURCES)
+  if(NOT sources)
+    message(FATAL_ERROR "${target} does not export any sources")
+  endif()
+  foreach(source IN LISTS sources)
+    cmake_path(IS_PREFIX source_root "${source}" NORMALIZE in_source_root)
+    if(NOT in_source_root OR NOT EXISTS "${source}")
+      message(FATAL_ERROR "${target} references an invalid source: ${source}")
+    endif()
+  endforeach()
+endforeach()

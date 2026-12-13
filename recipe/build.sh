@@ -42,6 +42,8 @@ cmake ${CMAKE_ARGS} \
   -DLLVM_BUILD_TOOLS=ON \
   -DLLVM_BUILD_UTILS=ON \
   -DMLIR_ENABLE_BINDINGS_PYTHON=ON \
+  -DMLIR_PYTHON_SOURCE_INSTALL_DIR=share/mlir/src/python \
+  -DMLIR_INSTALL_PACKAGE_DIR=lib/cmake/python-mlir \
   -DPython_EXECUTABLE="$PYTHON" \
   -DPython_INCLUDE_DIR="$PREFIX/include/python$PY_VER" \
   -DPython3_EXECUTABLE="$PYTHON" \
@@ -56,4 +58,4 @@ cd $PREFIX
 mkdir -p $SP_DIR
 mv $PREFIX/python_packages/mlir_core/mlir $SP_DIR/
 
-rm -rf $PREFIX/src $PREFIX/python_packages
+rm -rf $PREFIX/python_packages

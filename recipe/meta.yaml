@@ -1,4 +1,5 @@
 {% set version = "23.1.7" %}
+{% set library_prefix = "Library/" if win else "" %}
 
 package:
   name: mlir-python-bindings
@@ -10,15 +11,15 @@ source:
     patches:
       # https://reviews.llvm.org/D99470
       - 0001-Support-cross-compiling-standalone-MLIR.patch
+      # https://github.com/llvm/llvm-project/pull/251338
+      - 0002-Configure-MLIR-Python-source-install-directory.patch
 
 build:
-  number: 0
+  number: 1
   # feel free to debug if you see this
   skip: true  # [ppc64le and py==315]
-  always_include_files:
-    # Must overwrite cmake metadata from mlir
-    - lib/cmake/mlir/          # [unix]
-    - Library/lib/cmake/mlir/  # [win]
+  skip_compile_pyc:
+    - "{{ library_prefix }}share/mlir/src/python/*.py"
 
 requirements:
   build:
@@ -63,6 +64,35 @@ test:
     - test -f "$SP_DIR/mlir/execution_engine.py"                 # [unix]
     - if not exist "%SP_DIR%"\\mlir\\ir.py exit 1                # [win]
     - if not exist "%SP_DIR%"\\mlir\\execution_engine.py exit 1  # [win]
+
+outputs:
+  - name: mlir-python-bindings
+    files:
+      include:
+        - "**"
+      exclude:
+        - "{{ library_prefix }}share/mlir/src/python/**"
+        - "{{ library_prefix }}lib/cmake/python-mlir/**"
+
+  - name: mlir-python-bindings-devel
+    files:
+      include:
+        - "{{ library_prefix }}share/mlir/src/python/**"
+        - "{{ library_prefix }}lib/cmake/python-mlir/**"
+    requirements:
+      host:
+        - python
+      run:
+        - {{ pin_subpackage('mlir-python-bindings', exact=True) }}
+    test:
+      requires:
+        - cmake
+        - ninja
+      files:
+        - tests/CMakeLists.txt
+      commands:
+        - cmake -G Ninja -S tests -B cmake-test -DMLIR_DIR="$PREFIX/lib/cmake/python-mlir"          # [unix]
+        - cmake -G Ninja -S tests -B cmake-test -DMLIR_DIR="%LIBRARY_PREFIX%/lib/cmake/python-mlir"  # [win]
 
 about:
   home: https://mlir.llvm.org/docs/Bindings/Python/
